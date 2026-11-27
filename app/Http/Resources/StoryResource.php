@@ -8,6 +8,23 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class StoryResource extends JsonResource
 {
+    private function isLikedFor(Request $request): bool
+    {
+        $story = $this->resource;
+        if (! $story instanceof \App\Models\Story) {
+            return false;
+        }
+        $user = $request->user();
+        if ($user) {
+            return $story->likes()->where('user_id', $user->id)->exists();
+        }
+        $guestEmail = $request->input('guest_email');
+        if ($guestEmail) {
+            return $story->likes()->where('guest_identifier', hash('sha256', strtolower((string) $guestEmail)))->exists();
+        }
+        return false;
+    }
+
     /**
      * Transform the resource into an array.
      *
@@ -67,6 +84,8 @@ class StoryResource extends JsonResource
             'created_at' => $this->created_at?->format('M d, Y'),
             'user' => $this->user?->name,
             'tagged_people' => $this->resource->tagged_people ?? [],
+            'likes_count' => $this->resource->likes()->count(),
+            'is_liked' => $this->isLikedFor($request),
         ];
     }
 }

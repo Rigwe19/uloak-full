@@ -9,8 +9,8 @@
  * "Open in app" buttons as a fallback.
  *
  * Expo (app.json) side — set the same values there:
- *   ios: { bundleIdentifier: IOS_BUNDLE_ID, associatedDomains: ["applinks:www.uloofstories.com"] }
- *   android: { package: ANDROID_PACKAGE, intentFilters: [{ action: "VIEW", category: ["BROWSABLE","DEFAULT"], data: [{ scheme: "https", host: "www.uloofstories.com", pathPrefix: "/share/" }] }] }
+ *   ios: { bundleIdentifier: IOS_BUNDLE_ID, associatedDomains: ["applinks:app.ulo.house"] }
+ *   android: { package: ANDROID_PACKAGE, intentFilters: [{ action: "VIEW", category: ["BROWSABLE","DEFAULT"], data: [{ scheme: "https", host: "app.ulo.house", pathPrefix: "/share/" }] }] }
  *   scheme: APP_SCHEME
  *
  * Until ANDROID_SHA256_FINGERPRINTS / IOS_BUNDLE_ID are filled, the
@@ -30,6 +30,11 @@ $paths = ['/share/rooms/*', '/share/events/*', '/creators/*'];
 
 return [
     'scheme' => env('APP_SCHEME', 'ulo'),
+    'install' => [
+        'url' => trim((string) env('APP_INSTALL_URL', '')),
+        'ios_url' => trim((string) env('APP_INSTALL_URL_IOS', env('APP_INSTALL_URL', ''))),
+        'android_url' => trim((string) env('APP_INSTALL_URL_ANDROID', env('APP_INSTALL_URL', ''))),
+    ],
 
     'ios' => [
         'bundle_id' => $bundleId,

@@ -74,6 +74,9 @@ interface ShareRoomProps {
         tribute_song: string | null;
         share_url?: string | null;
         deep_link?: string | null;
+        app_install_url?: string | null;
+        app_install_url_ios?: string | null;
+        app_install_url_android?: string | null;
         media_items: { url: string; type: string }[] | null;
         enable_tributes: boolean;
         enable_condolence_attendance: boolean;
@@ -2369,18 +2372,36 @@ export default function RoomShare({
                                 This is a private room. Photos and videos from other guests are hidden from you — you’ll only see what you’ve shared. If this browser loses your identity, re-enter the name and email you used when uploading to see your memories again.
                             </p>
                         )}
-                        {room.deep_link && (
+                        {(room.deep_link || (room as { app_install_url?: string; app_install_url_ios?: string; app_install_url_android?: string }).app_install_url || (room as { app_install_url_ios?: string }).app_install_url_ios || (room as { app_install_url_android?: string }).app_install_url_android) && (
                             <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-                                <button
-                                    onClick={() => {
-                                        window.location.href = room.deep_link as string;
-                                    }}
-                                    className="inline-flex items-center gap-2 rounded-full border border-accent-gold/40 bg-accent-gold/10 px-5 py-2.5 text-xs font-bold tracking-wider text-accent-gold uppercase transition hover:bg-accent-gold/20"
-                                >
-                                    <Smartphone size={14} /> Open in app
-                                </button>
+                                {room.deep_link && (
+                                    <button
+                                        onClick={() => {
+                                            window.location.href = room.deep_link as string;
+                                        }}
+                                        className="inline-flex items-center gap-2 rounded-full border border-accent-gold/40 bg-accent-gold/10 px-5 py-2.5 text-xs font-bold tracking-wider text-accent-gold uppercase transition hover:bg-accent-gold/20"
+                                    >
+                                        <Smartphone size={14} /> Open in app
+                                    </button>
+                                )}
+                                {(() => {
+                                    const r = room as { app_install_url?: string; app_install_url_ios?: string; app_install_url_android?: string };
+                                    const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
+                                    const isAndroid = /Android/i.test(ua);
+                                    const isIos = /iPhone|iPad|iPod/i.test(ua);
+                                    const installUrl = (isIos ? (r.app_install_url_ios || r.app_install_url) : isAndroid ? (r.app_install_url_android || r.app_install_url) : (r.app_install_url || r.app_install_url_ios || r.app_install_url_android)) || null;
+                                    if (!installUrl) return null;
+                                    return (
+                                        <a
+                                            href={installUrl}
+                                            className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-5 py-2.5 text-xs font-bold tracking-wider text-text-primary uppercase transition hover:bg-white/10"
+                                        >
+                                            Install app
+                                        </a>
+                                    );
+                                })()}
                                 <p className="w-full text-[11px] text-text-muted">
-                                    Have the Ulo app? This link opens straight in the app. No app? Keep browsing here.
+                                    Have the Ulo app? Open it here. No app? Install it, then open this link again.
                                 </p>
                             </div>
                         )}

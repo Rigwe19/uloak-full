@@ -608,9 +608,9 @@ export default function RoomShow({
                 <div className="mb-16 flex justify-center">
                     <button
                         onClick={() => setShowOptionalService(true)}
-                        className="inline-flex items-center justify-center rounded-xl bg-accent-gold px-8 py-4 text-sm font-bold tracking-wider text-bg-dark uppercase transition-all hover:bg-accent-gold/90"
+                        className="inline-flex w-full max-w-3xl items-center justify-center rounded-xl bg-accent-gold px-8 py-4 text-sm font-bold tracking-wider text-bg-dark uppercase transition-all hover:bg-accent-gold/90"
                     >
-                        Request Story Editing Support
+                        Request media editing
                     </button>
                 </div>
 
@@ -677,7 +677,7 @@ export default function RoomShow({
                                     Call
                                 </a>
                                 <a
-                                    href="mailto:hello@ulo of storiesstories.com"
+                                    href="mailto:hello@uloakstories.com"
                                     className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-5 py-3 text-sm font-medium text-text-primary transition hover:border-accent-gold/40"
                                 >
                                     <Mail size={16} />

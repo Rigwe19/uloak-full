@@ -1,4 +1,4 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
     Filter,
@@ -541,15 +541,35 @@ export default function ShareEvent({
                                     <p className="max-w-2xl text-lg leading-relaxed font-light text-text-muted">
                                         {event.description}
                                     </p>
-                                    {event.deep_link && (
-                                        <button
-                                            onClick={() => {
-                                                window.location.href = event.deep_link as string;
-                                            }}
-                                            className="inline-flex items-center gap-2 rounded-full border border-accent-gold/40 bg-accent-gold/10 px-5 py-2.5 text-xs font-bold tracking-wider text-accent-gold uppercase transition hover:bg-accent-gold/20"
-                                        >
-                                            <Smartphone size={14} /> Open in app
-                                        </button>
+                                    {(event.deep_link || (usePage().props as { app_install_url?: string; app_install_url_ios?: string; app_install_url_android?: string }).app_install_url) && (
+                                        <div className="flex flex-wrap items-center gap-3">
+                                            {event.deep_link && (
+                                                <button
+                                                    onClick={() => {
+                                                        window.location.href = event.deep_link as string;
+                                                    }}
+                                                    className="inline-flex items-center gap-2 rounded-full border border-accent-gold/40 bg-accent-gold/10 px-5 py-2.5 text-xs font-bold tracking-wider text-accent-gold uppercase transition hover:bg-accent-gold/20"
+                                                >
+                                                    <Smartphone size={14} /> Open in app
+                                                </button>
+                                            )}
+                                            {(() => {
+                                                const p = usePage().props as { app_install_url?: string; app_install_url_ios?: string; app_install_url_android?: string };
+                                                const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
+                                                const isAndroid = /Android/i.test(ua);
+                                                const isIos = /iPhone|iPad|iPod/i.test(ua);
+                                                const installUrl = (isIos ? (p.app_install_url_ios || p.app_install_url) : isAndroid ? (p.app_install_url_android || p.app_install_url) : (p.app_install_url || p.app_install_url_ios || p.app_install_url_android)) || null;
+                                                if (!installUrl) return null;
+                                                return (
+                                                    <a
+                                                        href={installUrl}
+                                                        className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-5 py-2.5 text-xs font-bold tracking-wider text-text-primary uppercase transition hover:bg-white/10"
+                                                    >
+                                                        Install app
+                                                    </a>
+                                                );
+                                            })()}
+                                        </div>
                                     )}
                                     {event.event_date && (
                                         <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-accent-gold uppercase">

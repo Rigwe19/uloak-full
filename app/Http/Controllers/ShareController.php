@@ -53,10 +53,14 @@ class ShareController extends Controller
             ?? optional($room->approvedTributes->first())->image_url;
 
         $scheme = (string) config('universal-links.scheme', 'ulo');
+        $install = config('universal-links.install', []);
 
         return Inertia::render('share/room-tribute', [
             'room' => $room,
             'deep_link' => $scheme.'://share/rooms/'.$room->slug,
+            'app_install_url' => $install['url'] ?? null,
+            'app_install_url_ios' => $install['ios_url'] ?? null,
+            'app_install_url_android' => $install['android_url'] ?? null,
             'tributes' => $room->approvedTributes,
             'candles' => $candles,
             'title' => $room->name.' - Ulo of Stories',
@@ -222,6 +226,7 @@ class ShareController extends Controller
         }
 
         $scheme = (string) config('universal-links.scheme', 'ulo');
+        $install = config('universal-links.install', []);
 
         return Inertia::render('share/room-share', [
             'room' => [
@@ -236,6 +241,9 @@ class ShareController extends Controller
                 'tribute_song' => $room->tribute_song,
                 'share_url' => url()->route('share.rooms.show', $room->slug),
                 'deep_link' => $scheme.'://share/rooms/'.$room->slug,
+                'app_install_url' => $install['url'] ?? null,
+                'app_install_url_ios' => $install['ios_url'] ?? null,
+                'app_install_url_android' => $install['android_url'] ?? null,
             ],
 
             'stories' => $stories->items(),
@@ -262,6 +270,9 @@ class ShareController extends Controller
                 'share.rooms.show',
                 $room->slug
             ),
+            'app_install_url' => $install['url'] ?? null,
+            'app_install_url_ios' => $install['ios_url'] ?? null,
+            'app_install_url_android' => $install['android_url'] ?? null,
 
             'flash' => session('success')
                 ? ['success' => session('success')]
@@ -308,6 +319,7 @@ class ShareController extends Controller
             ];
         });
 
+        $install = config('universal-links.install', []);
         return Inertia::render('share/event', [
             'event' => $event->setAttribute('deep_link', (string) config('universal-links.scheme', 'ulo').'://share/events/'.$event->slug),
             'stories' => $stories->items(),
@@ -322,6 +334,9 @@ class ShareController extends Controller
                 : 'View and share memories in this event.',
             'meta_image' => $event->thumbnail ?? url('/images/og-image.webp'),
             'meta_url' => url()->route('share.events.show', $event->slug),
+            'app_install_url' => $install['url'] ?? null,
+            'app_install_url_ios' => $install['ios_url'] ?? null,
+            'app_install_url_android' => $install['android_url'] ?? null,
         ]);
     }
 

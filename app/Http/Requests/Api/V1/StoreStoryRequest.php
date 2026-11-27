@@ -21,7 +21,7 @@ class StoreStoryRequest extends FormRequest
             'description' => ['nullable', 'string', 'max:5000'],
             'type' => ['required', 'string', 'in:photo,video,audio,document'],
             'visibility' => ['nullable', 'string', 'in:normal,vip'],
-            'file' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,mp4,mov,webm,mp3,wav,ogg,pdf', 'max:1048576'],
+            'file' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,mp4,mov,webm,mp3,wav,ogg,m4a,aac,3gp,pdf', 'max:1048576'],
             'thumbnail' => ['nullable', 'image', 'max:5120'],
             'tags' => ['nullable', 'array'],
             'tags.*' => ['string', 'max:32'],

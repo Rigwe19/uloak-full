@@ -13,6 +13,7 @@ class RoomResource extends JsonResource
     public function toArray(Request $request): array
     {
         $scheme = (string) config('universal-links.scheme', 'ulo');
+        $install = config('universal-links.install', []);
 
         return [
             'id' => $this->id,
@@ -21,6 +22,9 @@ class RoomResource extends JsonResource
             'description' => $this->description,
             'share_url' => url()->route('share.rooms.show', $this->slug),
             'deep_link' => $scheme.'://share/rooms/'.$this->slug,
+            'app_install_url' => $install['url'] ?? null,
+            'app_install_url_ios' => $install['ios_url'] ?? null,
+            'app_install_url_android' => $install['android_url'] ?? null,
             'room_type' => $this->room_type,
             'tier_type' => $this->tier_type?->value,
             'status' => $this->status?->value,
