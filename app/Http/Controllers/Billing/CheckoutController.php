@@ -90,7 +90,10 @@ class CheckoutController extends Controller
             return response()->json([
                 'payment_id' => $payment->id,
                 'authorization_url' => $result['authorization_url'],
+                'access_code' => $result['access_code'] ?? null,
                 'reference' => $result['reference'],
+                'callback_url' => $result['callback_url'] ?? null,
+                'cancel_url' => $result['cancel_url'] ?? null,
             ]);
         } catch (\Throwable $e) {
             Log::error('Checkout initialization failed', ['payment_id' => $payment->id, 'error' => $e->getMessage()]);
@@ -98,6 +101,21 @@ class CheckoutController extends Controller
 
             return response()->json(['message' => 'Failed to initialize payment. Please try again.'], 500);
         }
+    }
+
+    /**
+     * Payment cancelled (Paystack metadata.cancel_action target, and the
+     * mobile WebView cancel redirect). Never activates anything: the pending
+     * payment is left untouched so a later webhook can still reconcile a
+     * charge the customer actually completed.
+     */
+    public function cancelled(Request $request, string $provider): RedirectResponse
+    {
+        if (PaymentProvider::tryFrom($provider) === null) {
+            abort(404);
+        }
+
+        return redirect()->route('pricing')->with('info', 'Payment cancelled. No charge was made.');
     }
 
     /**
@@ -110,6 +128,10 @@ class CheckoutController extends Controller
 
         if ($enum === null) {
             abort(404);
+        }
+
+        if ($request->query('cancelled')) {
+            return $this->cancelled($request, $provider);
         }
 
         // Provider-specific reference extraction.

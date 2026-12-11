@@ -21,6 +21,7 @@ use App\Services\Billing\Gateways\PaystackGateway;
 use App\Services\Billing\Gateways\StripeGateway;
 use App\Services\PricingService;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class PaymentService
@@ -126,6 +127,21 @@ class PaymentService
         $gateway = $this->gatewayFor($payment->provider);
         $reference = $providerReference ?? $payment->provider_reference ?? $payment->idempotency_key;
 
+        // Bind the reference to this payment record: a callback/webhook/verify
+        // call carrying some other payment's reference must never activate it.
+        $allowedReferences = array_values(array_filter([
+            $payment->idempotency_key,
+            $payment->provider_reference,
+        ]));
+        if ($reference !== null && $allowedReferences !== [] && ! in_array($reference, $allowedReferences, true)) {
+            Log::warning('Payment verification rejected: reference does not belong to payment', [
+                'payment_id' => $payment->id,
+                'provider' => $payment->provider->value,
+            ]);
+
+            return $payment->refresh();
+        }
+
         $result = $gateway->verify($reference);
 
         if (! $result['verified']) {
@@ -140,7 +156,17 @@ class PaymentService
             return $payment->refresh();
         }
 
-        // Cross-check amount and currency when provider returns them.
+        // Cross-check currency when the provider returns it.
+        if (! empty($result['currency']) && strtoupper((string) $result['currency']) !== strtoupper((string) $payment->currency)) {
+            $payment->update([
+                'status' => PaymentStatus::Failed,
+                'provider_reference' => $reference,
+            ]);
+
+            return $payment->refresh();
+        }
+
+        // Cross-check amount when the provider returns it.
         if (isset($result['amount']) && (int) $result['amount'] !== (int) $payment->amount) {
             // Amount mismatch — do not activate; flag for manual review.
             $payment->update([

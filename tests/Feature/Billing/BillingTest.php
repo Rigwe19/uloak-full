@@ -9,10 +9,13 @@ use App\Models\Payment;
 use App\Models\Room;
 use App\Models\User;
 use App\Services\Billing\Contracts\PaymentGatewayInterface;
+use App\Services\Billing\Gateways\PayPalGateway;
 use App\Services\Billing\Gateways\PaystackGateway;
+use App\Services\Billing\Gateways\StripeGateway;
 use App\Services\Billing\PaymentService;
 use App\Services\PricingService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 
 uses(RefreshDatabase::class);
 
@@ -215,4 +218,192 @@ test('authenticated user can initiate checkout via api', function () {
     $response->assertOk();
     $response->assertJsonStructure(['authorization_url', 'reference']);
     $this->assertDatabaseHas('payments', ['user_id' => $this->user->id, 'room_id' => $room->id, 'status' => 'pending']);
+});
+
+test('paystack initialize sends cancel_action and returns access_code with callback and cancel urls', function () {
+    config(['services.paystack.secret_key' => 'sk_test_dummy']);
+
+    $payment = Payment::factory()->create([
+        'user_id' => $this->user->id,
+        'amount' => 15_000_000,
+        'currency' => 'NGN',
+        'provider' => 'paystack',
+    ]);
+
+    Http::fake([
+        'api.paystack.co/*' => Http::response([
+            'status' => true,
+            'message' => 'Authorization URL created',
+            'data' => [
+                'authorization_url' => 'https://checkout.paystack.com/abc123',
+                'access_code' => 'abc123',
+                'reference' => $payment->idempotency_key,
+            ],
+        ], 200),
+    ]);
+
+    $result = app(PaystackGateway::class)->initialize($payment);
+
+    expect($result['authorization_url'])->toBe('https://checkout.paystack.com/abc123')
+        ->and($result['access_code'])->toBe('abc123')
+        ->and($result['callback_url'])->toContain('/billing/callback/paystack')
+        ->and($result['cancel_url'])->toContain('/billing/cancel/paystack');
+
+    Http::assertSent(function ($request) {
+        return str_contains($request->url(), 'transaction/initialize')
+            && $request['reference'] === $request['reference']
+            && str_contains((string) ($request['metadata']['cancel_action'] ?? ''), '/billing/cancel/paystack')
+            && ($request['amount'] ?? null) !== null;
+    });
+});
+
+test('verifyAndActivate rejects a currency mismatch', function () {
+    $payment = Payment::factory()->create([
+        'user_id' => $this->user->id,
+        'amount' => 15_000_000,
+        'currency' => 'NGN',
+        'provider' => 'paystack',
+        'status' => PaymentStatus::Pending,
+    ]);
+
+    $mock = Mockery::mock(PaymentGatewayInterface::class);
+    $mock->shouldReceive('verify')->andReturn(['verified' => true, 'amount' => 15_000_000, 'currency' => 'USD', 'status' => 'success']);
+    $this->app->instance(PaystackGateway::class, $mock);
+
+    $result = $this->payments->verifyAndActivate($payment);
+
+    expect($result->status)->toBe(PaymentStatus::Failed);
+});
+
+test('verifyAndActivate rejects a reference that does not belong to the payment', function () {
+    $payment = Payment::factory()->create([
+        'user_id' => $this->user->id,
+        'amount' => 15_000_000,
+        'currency' => 'NGN',
+        'provider' => 'paystack',
+        'status' => PaymentStatus::Pending,
+    ]);
+
+    $mock = Mockery::mock(PaymentGatewayInterface::class);
+    $mock->shouldNotReceive('verify');
+    $this->app->instance(PaystackGateway::class, $mock);
+
+    $result = $this->payments->verifyAndActivate($payment, 'someone-elses-reference');
+
+    expect($result->status)->toBe(PaymentStatus::Pending);
+});
+
+test('cancelled callback redirects with info and leaves the payment pending', function () {
+    $payment = Payment::factory()->create([
+        'user_id' => $this->user->id,
+        'provider' => 'paystack',
+        'status' => PaymentStatus::Pending,
+    ]);
+
+    $response = $this->get(route('billing.cancelled', ['provider' => 'paystack']));
+
+    $response->assertRedirect(route('pricing'));
+    $response->assertSessionHas('info', 'Payment cancelled. No charge was made.');
+    expect($payment->refresh()->status)->toBe(PaymentStatus::Pending);
+});
+
+test('checkout endpoint returns access_code callback and cancel urls for paystack', function () {
+    $this->actingAs($this->user);
+
+    $room = Room::factory()->create(['created_by' => $this->user->id, 'status' => RoomStatus::Draft->value]);
+
+    $mock = Mockery::mock(PaymentGatewayInterface::class);
+    $mock->shouldReceive('initialize')->andReturn([
+        'authorization_url' => 'https://paystack.test/pay/abc',
+        'access_code' => 'abc',
+        'reference' => 'ref_abc',
+        'callback_url' => 'https://app.test/billing/callback/paystack',
+        'cancel_url' => 'https://app.test/billing/cancel/paystack',
+    ]);
+    $this->app->instance(PaystackGateway::class, $mock);
+
+    $response = $this->postJson(route('billing.checkout'), [
+        'room_id' => $room->id,
+        'region' => 'nigeria',
+        'tier' => 'full_room',
+    ]);
+
+    $response->assertOk();
+    $response->assertJsonPath('access_code', 'abc');
+    $response->assertJsonPath('callback_url', 'https://app.test/billing/callback/paystack');
+    $response->assertJsonPath('cancel_url', 'https://app.test/billing/cancel/paystack');
+});
+
+test('stripe initialize returns callback and cancel urls for the mobile webview', function () {
+    config(['services.stripe.secret_key' => 'sk_test_dummy']);
+
+    $payment = Payment::factory()->create([
+        'user_id' => $this->user->id,
+        'amount' => 29_000,
+        'currency' => 'GBP',
+        'provider' => 'stripe',
+        'room_id' => null,
+    ]);
+
+    Http::fake([
+        'api.stripe.com/*' => Http::response([
+            'id' => 'cs_test_123',
+            'url' => 'https://checkout.stripe.com/c/pay/cs_test_123',
+        ], 200),
+    ]);
+
+    $result = app(StripeGateway::class)->initialize($payment);
+
+    expect($result['authorization_url'])->toBe('https://checkout.stripe.com/c/pay/cs_test_123')
+        ->and($result['reference'])->toBe('cs_test_123')
+        ->and($result['callback_url'])->toContain('/billing/callback/stripe')
+        ->and($result['cancel_url'])->toContain('/billing/cancel/stripe');
+
+    Http::assertSent(function ($request) {
+        return str_contains($request->url(), 'checkout/sessions')
+            && str_contains((string) ($request['success_url'] ?? ''), '/billing/callback/stripe')
+            && str_contains((string) ($request['success_url'] ?? ''), 'session_id={CHECKOUT_SESSION_ID}')
+            && str_contains((string) ($request['cancel_url'] ?? ''), '/billing/cancel/stripe');
+    });
+});
+
+test('paypal initialize returns callback and cancel urls for the mobile webview', function () {
+    config([
+        'services.paypal.client_id' => 'client_id',
+        'services.paypal.client_secret' => 'client_secret',
+        'services.paypal.mode' => 'sandbox',
+    ]);
+
+    $payment = Payment::factory()->create([
+        'user_id' => $this->user->id,
+        'amount' => 35_000,
+        'currency' => 'EUR',
+        'provider' => 'paypal',
+        'room_id' => null,
+    ]);
+
+    Http::fake([
+        'api-m.sandbox.paypal.com/v1/oauth2/token' => Http::response([
+            'access_token' => 'token_123',
+        ], 200),
+        'api-m.sandbox.paypal.com/v2/checkout/orders' => Http::response([
+            'id' => 'ORDER123',
+            'links' => [
+                ['rel' => 'approve', 'href' => 'https://www.paypal.com/checkoutnow?token=ORDER123'],
+            ],
+        ], 201),
+    ]);
+
+    $result = app(PayPalGateway::class)->initialize($payment);
+
+    expect($result['authorization_url'])->toContain('paypal.com/checkoutnow')
+        ->and($result['reference'])->toBe('ORDER123')
+        ->and($result['callback_url'])->toContain('/billing/callback/paypal')
+        ->and($result['cancel_url'])->toContain('/billing/cancel/paypal');
+
+    Http::assertSent(function ($request) {
+        return str_contains($request->url(), '/v2/checkout/orders')
+            && str_contains((string) ($request['application_context']['return_url'] ?? ''), '/billing/callback/paypal')
+            && str_contains((string) ($request['application_context']['cancel_url'] ?? ''), '/billing/cancel/paypal');
+    });
 });

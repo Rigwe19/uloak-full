@@ -20,7 +20,7 @@ class StripeGateway implements PaymentGatewayInterface
 
         $user = $payment->user;
         $successUrl = route('billing.callback', ['provider' => 'stripe']).'?session_id={CHECKOUT_SESSION_ID}';
-        $cancelUrl = route('pricing').'?canceled=1';
+        $cancelUrl = route('billing.cancelled', ['provider' => 'stripe']);
 
         // Stripe amounts are in minor units already; currency must be lowercase.
         $response = Http::withBasicAuth($secret, '')
@@ -50,7 +50,12 @@ class StripeGateway implements PaymentGatewayInterface
 
         return [
             'authorization_url' => $data['url'],
+            'access_code' => null,
             'reference' => $data['id'],
+            // Mobile WebView intercepts these redirects (query ignored there,
+            // so the {CHECKOUT_SESSION_ID} placeholder is stripped for it).
+            'callback_url' => route('billing.callback', ['provider' => 'stripe']),
+            'cancel_url' => $cancelUrl,
         ];
     }
 

@@ -15,7 +15,7 @@ class PayPalGateway implements PaymentGatewayInterface
         $token = $this->accessToken();
 
         $returnUrl = route('billing.callback', ['provider' => 'paypal']);
-        $cancelUrl = route('pricing').'?canceled=1';
+        $cancelUrl = route('billing.cancelled', ['provider' => 'paypal']);
 
         $response = Http::withToken($token)
             ->post($this->baseUrl().'/v2/checkout/orders', [
@@ -56,7 +56,10 @@ class PayPalGateway implements PaymentGatewayInterface
 
         return [
             'authorization_url' => $approveUrl,
+            'access_code' => null,
             'reference' => $orderId,
+            'callback_url' => $returnUrl,
+            'cancel_url' => $cancelUrl,
         ];
     }
 

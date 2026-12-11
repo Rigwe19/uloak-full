@@ -59,7 +59,7 @@ class BillingController extends Controller
                 $payment->update(['provider_reference' => $result['reference']]);
             }
 
-            return response()->json(['data' => new PaymentResource($payment->fresh()->load('room')), 'authorization_url' => $result['authorization_url'], 'reference' => $result['reference']], 201);
+            return response()->json(['data' => new PaymentResource($payment->fresh()->load('room')), 'authorization_url' => $result['authorization_url'], 'access_code' => $result['access_code'] ?? null, 'reference' => $result['reference'], 'callback_url' => $result['callback_url'] ?? null, 'cancel_url' => $result['cancel_url'] ?? null], 201);
         } catch (\Throwable $e) {
             Log::error('Checkout init failed', ['payment_id' => $payment->id, 'error' => $e->getMessage()]);
             $payment->update(['status' => PaymentStatus::Failed]);

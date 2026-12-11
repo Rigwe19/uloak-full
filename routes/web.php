@@ -248,6 +248,9 @@ Route::get('/checkout/{payment}', function (Request $request, Payment $payment) 
     ]);
 })->middleware(['auth', 'verified'])->name('checkout.status');
 
+// Public: provider cancel redirects may arrive without a session cookie.
+Route::get('/billing/cancel/{provider}', [CheckoutController::class, 'cancelled'])->name('billing.cancelled');
+
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/billing/checkout', [CheckoutController::class, 'store'])->name('billing.checkout');
     Route::get('/billing/callback/{provider}', [CheckoutController::class, 'callback'])->name('billing.callback');

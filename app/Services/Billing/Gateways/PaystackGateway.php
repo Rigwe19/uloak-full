@@ -19,7 +19,8 @@ class PaystackGateway implements PaymentGatewayInterface
         }
 
         $user = $payment->user;
-        $callbackUrl = route('billing.callback', ['provider' => 'paystack']);
+        $callbackUrl = config('services.paystack.callback_url') ?: route('billing.callback', ['provider' => 'paystack']);
+        $cancelUrl = config('services.paystack.cancel_url') ?: route('billing.cancelled', ['provider' => 'paystack']);
 
         $response = Http::withToken($secret)
             ->post('https://api.paystack.co/transaction/initialize', [
@@ -31,6 +32,11 @@ class PaystackGateway implements PaymentGatewayInterface
                 'metadata' => [
                     'payment_id' => $payment->id,
                     'room_id' => $payment->room_id,
+                    // Redirect target when the customer cancels on the hosted
+                    // page / closes the mobile WebView flow (Paystack docs:
+                    // metadata.cancel_action). Mobile detects this URL and
+                    // closes the WebView without marking anything successful.
+                    'cancel_action' => $cancelUrl,
                 ],
             ]);
 
@@ -43,7 +49,10 @@ class PaystackGateway implements PaymentGatewayInterface
 
         return [
             'authorization_url' => $data['authorization_url'],
+            'access_code' => $data['access_code'] ?? null,
             'reference' => $data['reference'],
+            'callback_url' => $callbackUrl,
+            'cancel_url' => $cancelUrl,
         ];
     }
 
@@ -69,6 +78,7 @@ class PaystackGateway implements PaymentGatewayInterface
             'verified' => $status === 'success',
             'amount' => isset($data['amount']) ? (int) $data['amount'] : null,
             'currency' => $data['currency'] ?? null,
+            'reference' => $data['reference'] ?? null,
             'status' => $status,
         ];
     }
