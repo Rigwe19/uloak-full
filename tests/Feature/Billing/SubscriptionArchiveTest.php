@@ -19,7 +19,7 @@ test('move to archive requires active subscription', function () {
     $room = Room::factory()->fullRoom()->create(['created_by' => $this->user->id]);
 
     expect(fn () => $this->service->moveRoomToArchive($room, $this->user))
-        ->toThrow(RuntimeException::class, 'active Family Archive');
+        ->toThrow(RuntimeException::class, 'active Wedding Mini');
 });
 
 test('move to archive requires ownership', function () {

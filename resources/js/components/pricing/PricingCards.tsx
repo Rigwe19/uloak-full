@@ -37,7 +37,7 @@ const TIER_CONFIG = {
             'After 30 days: New contributions close. The organiser can still access and download the stories already collected or upgrade the same Room.',
     },
     full_room: {
-        label: 'Full Ulo Room',
+        label: 'Wedding Max',
         tagline: 'One-off payment per Room',
         price: 15000000, // will be overridden by region data
         formattedPrice: '₦150,000',
@@ -71,23 +71,23 @@ const TIER_CONFIG = {
             { text: '3-min video highlight — manual edit', included: true },
             { text: '12 months of online Room access', included: true },
             {
-                text: 'Move completed Room into Family Archive later',
+                text: 'Move completed Room into Wedding Mini later',
                 included: true,
             },
         ],
-        cta: 'Create a Full Room',
+        cta: 'Create your Wedding Max room',
         ctaVariant: 'primary' as const,
         perRoomNote:
             'Meaning of per Room: One birthday is one Room and one payment. A separate wedding, funeral, memorial or future celebration requires a separate Room and payment.',
     },
     family_archive: {
-        label: 'Family Archive',
+        label: 'Wedding Mini',
         tagline: 'Monthly or yearly subscription',
         price: 350000,
         formattedPrice: '₦3,500 / mo',
         billing: 'Choose monthly or yearly billing. Cancel anytime.',
         features: [
-            { text: 'One private Family Archive', included: true },
+            { text: 'One private Wedding Mini space', included: true },
             {
                 text: 'Invite the whole family — no per-person charge',
                 included: true,
@@ -118,10 +118,10 @@ const TIER_CONFIG = {
                 included: true,
             },
         ],
-        cta: 'Start a Family Archive',
+        cta: 'Start Wedding Mini',
         ctaVariant: 'secondary' as const,
         launchBoundary:
-            'Launch boundary: The Family Archive does not include Full Event or Tribute Rooms at launch. Those Rooms are purchased separately, but a completed Room can later be moved into an active Family Archive.',
+            'Launch boundary: Wedding Mini does not include one-off occasion rooms (Wedding Max) or Tribute Rooms at launch. Those rooms are purchased separately, but a completed room can later be moved into an active Wedding Mini account.',
     },
 };
 

@@ -81,7 +81,7 @@ class SubscriptionController extends Controller
             return response()->json(['message' => $e->getMessage()], 422);
         }
 
-        return response()->json(['message' => 'Room moved into your Family Archive.']);
+        return response()->json(['message' => 'Room moved into your Wedding Mini account.']);
     }
 
     public function index(Request $request): JsonResponse

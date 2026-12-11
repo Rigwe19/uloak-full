@@ -14,8 +14,8 @@ enum SubscriptionTier: string
     public function label(): string
     {
         return match ($this) {
-            self::FamilyMonthly => 'Family Archive — Monthly',
-            self::FamilyYearly => 'Family Archive — Yearly',
+            self::FamilyMonthly => 'Wedding Mini — Monthly',
+            self::FamilyYearly => 'Wedding Mini — Yearly',
             self::ViewerMonthly => 'Viewer — Monthly',
             self::ViewerYearly => 'Viewer — Yearly',
             self::ViewerVipMonthly => 'Viewer VIP — Monthly',

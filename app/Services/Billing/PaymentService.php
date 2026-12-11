@@ -288,11 +288,11 @@ class PaymentService
     public function moveRoomToArchive(Room $room, User $owner): void
     {
         if (! $owner->subscriptions()->where('status', 'active')->exists()) {
-            throw new \RuntimeException('User does not have an active Family Archive subscription.');
+            throw new \RuntimeException('User does not have an active Wedding Mini subscription.');
         }
 
         if ($room->created_by !== $owner->id) {
-            throw new \RuntimeException('Only the room owner can move it to their Family Archive.');
+            throw new \RuntimeException('Only the room owner can move it to their Wedding Mini account.');
         }
 
         $room->update([

@@ -46,7 +46,7 @@ const MESSAGES: Record<
     contribution_limit: {
         title: 'Contribution limit reached',
         description:
-            'This Starter Room has reached its 50-contribution limit. Upgrade to a Full Room for unlimited contributions.',
+            'This Starter Room has reached its 50-contribution limit. Upgrade to Wedding Max for unlimited contributions.',
         actionText: 'Upgrade Room',
     },
 };

@@ -99,7 +99,7 @@ class RoomController extends Controller
 
         if ($requestedKind === 'event' && (in_array($requestedType, $paywalledTypes, true) || $requestedTier === 'full_room' || $requestedTier === 'family_archive')) {
             return response()->json([
-                'message' => 'This occasion requires a paid Full Room. Use POST /api/v1/billing/checkout.',
+                'message' => 'This occasion requires Wedding Max. Use POST /api/v1/billing/checkout.',
                 'requires_checkout' => true,
                 'room_type' => $requestedType,
             ], 402);

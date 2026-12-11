@@ -119,7 +119,7 @@ class PageController extends Controller
 
         return Inertia::render('pricing', [
             'title' => 'Pricing | Ulo of Stories',
-            'meta_description' => 'Simple pricing for stories that matter. Start free, pay once for a complete occasion, or subscribe for a Family Archive.',
+            'meta_description' => 'Simple pricing for stories that matter. Start free, pay once for a complete occasion, or subscribe to Wedding Mini.',
             'meta_image' => url('/images/og-pricing.webp'),
             'meta_url' => url()->current(),
             'pricing' => $pricing,

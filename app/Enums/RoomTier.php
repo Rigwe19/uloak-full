@@ -12,8 +12,8 @@ enum RoomTier: string
     {
         return match ($this) {
             self::Starter => 'Starter Room',
-            self::FullRoom => 'Full Ulo Room',
-            self::FamilyArchive => 'Family Archive',
+            self::FullRoom => 'Wedding Max',
+            self::FamilyArchive => 'Wedding Mini',
         };
     }
 

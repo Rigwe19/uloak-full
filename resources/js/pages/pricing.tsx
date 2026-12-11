@@ -29,7 +29,7 @@ interface PricingPageProps {
 
 const FAQS = [
     {
-        q: 'Is the Full Room payment per event or per Room?',
+        q: 'Is the Wedding Max payment per event or per Room?',
         a: 'The payment is per Room. In most cases, one Room represents one occasion. A birthday Room requires one payment. A wedding held later requires another Room and another payment. A burial or memorial tribute also has its own Room.',
     },
     {
@@ -49,28 +49,28 @@ const FAQS = [
         a: 'New contributions close. You can still access and download the stories already collected or upgrade the Room to continue.',
     },
     {
-        q: 'What happens after 12 months on a Full Room?',
-        a: 'Ulo will remind the organiser before online access ends. The organiser can download the complete Room or move it into an active Family Archive. A Full Room does not renew automatically.',
+        q: 'What happens after 12 months on a Wedding Max room?',
+        a: 'Ulo will remind the organiser before online access ends. The organiser can download the complete Room or move it into an active Wedding Mini account. Wedding Max does not renew automatically.',
     },
     {
-        q: 'What is the difference between a Full Room and a Family Archive?',
-        a: 'A Full Room is designed for one occasion, such as a wedding, birthday, burial or memorial. A Family Archive is an ongoing private space where family members preserve stories across different people, generations and moments.',
+        q: 'What is the difference between Wedding Max and Wedding Mini?',
+        a: 'Wedding Max is one complete room for one occasion, such as a wedding, birthday, burial or memorial. Wedding Mini is an ongoing subscription space where family members preserve stories across different people, generations and moments.',
     },
     {
-        q: 'Does a Family Archive include Full Event or Tribute Rooms?',
-        a: 'Not at launch. Full Event and Tribute Rooms are purchased separately. A completed Room can, however, be moved into an active Family Archive.',
+        q: 'Does Wedding Mini include Wedding Max or Tribute Rooms?',
+        a: 'Not at launch. Wedding Max and Tribute Rooms are purchased separately. A completed room can, however, be moved into an active Wedding Mini account.',
     },
     {
-        q: 'Can I cancel the Family Archive?',
+        q: 'Can I cancel Wedding Mini?',
         a: 'Yes. You can cancel at any time. Your subscription remains active until the end of the period you have already paid for.',
     },
     {
-        q: 'Will the Family Archive renew automatically?',
-        a: 'Yes. Monthly and yearly Family Archive subscriptions renew automatically unless cancelled before the next billing date.',
+        q: 'Will Wedding Mini renew automatically?',
+        a: 'Yes. Monthly and yearly Wedding Mini subscriptions renew automatically unless cancelled before the next billing date.',
     },
     {
         q: 'Can I download my stories?',
-        a: 'Yes. Starter Rooms allow individual downloads. Full Rooms and Family Archives include bulk download.',
+        a: 'Yes. Starter rooms allow individual downloads. Wedding Max rooms and Wedding Mini subscriptions include bulk download.',
     },
     {
         q: 'Who controls access?',
@@ -201,7 +201,7 @@ export default function Pricing({ pricing, defaultRegion }: PricingPageProps) {
                             className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-text-muted"
                         >
                             Start with a free Room. Upgrade once when you need
-                            more space and features, or choose a Family Archive
+                            more space and features, or choose Wedding Mini
                             to preserve stories together over time.
                         </motion.p>
                         <motion.p
@@ -371,7 +371,7 @@ export default function Pricing({ pricing, defaultRegion }: PricingPageProps) {
                         </div>
                     </motion.div>
 
-                    {/* Full Room — Most Popular */}
+                    {/* Wedding Max — Most Popular */}
                     <motion.div
                         initial="hidden"
                         whileInView="show"
@@ -387,7 +387,7 @@ export default function Pricing({ pricing, defaultRegion }: PricingPageProps) {
                             One-off payment per Room
                         </p>
                         <h3 className="mt-2 text-2xl font-light text-text-primary">
-                            Full Ulo Room
+                            Wedding Max
                         </h3>
                         <p className="mt-1 text-sm text-text-muted italic">
                             One occasion. Every voice. One lasting collection.
@@ -488,7 +488,7 @@ export default function Pricing({ pricing, defaultRegion }: PricingPageProps) {
                                     size={16}
                                     className="mt-0.5 shrink-0 text-accent-gold"
                                 />{' '}
-                                Move into Family Archive later
+                                Move into Wedding Mini later
                             </li>
                         </ul>
                         <div className="mt-6">
@@ -496,7 +496,7 @@ export default function Pricing({ pricing, defaultRegion }: PricingPageProps) {
                                 href="/weddings/create"
                                 className="flex w-full items-center justify-center rounded-full bg-accent-gold px-6 py-3 text-sm font-semibold text-bg-dark transition hover:bg-accent-gold/90"
                             >
-                                Create a Full Room —{' '}
+                                Create your Wedding Max room —{' '}
                                 {region.full_room_formatted}
                             </Link>
                             <p className="mt-2 text-center text-xs font-medium text-text-muted">
@@ -512,7 +512,7 @@ export default function Pricing({ pricing, defaultRegion }: PricingPageProps) {
                         </p>
                     </motion.div>
 
-                    {/* Family Archive */}
+                    {/* Wedding Mini */}
                     <motion.div
                         initial="hidden"
                         whileInView="show"
@@ -525,7 +525,7 @@ export default function Pricing({ pricing, defaultRegion }: PricingPageProps) {
                             Your family&apos;s ongoing story
                         </p>
                         <h3 className="mt-2 text-2xl font-light text-text-primary">
-                            Family Archive
+                            Wedding Mini
                         </h3>
                         <p className="mt-1 text-sm text-text-muted italic">
                             A private home for family stories, not limited to
@@ -550,7 +550,7 @@ export default function Pricing({ pricing, defaultRegion }: PricingPageProps) {
                                     size={16}
                                     className="mt-0.5 shrink-0 text-accent-gold"
                                 />{' '}
-                                One private Family Archive
+                                One private Wedding Mini
                             </li>
                             <li className="flex gap-3">
                                 <Check
@@ -610,10 +610,10 @@ export default function Pricing({ pricing, defaultRegion }: PricingPageProps) {
                             </li>
                         </ul>
                         <p className="mt-4 text-xs leading-relaxed text-text-muted">
-                            Launch boundary: Does not include Full Event or
-                            Tribute Rooms at launch. Those are purchased
-                            separately, but a completed Room can later be moved
-                            into an active Family Archive.
+                            Launch boundary: Does not include one-off occasion rooms
+                            (Wedding Max) or Tribute Rooms at launch. Those are
+                            purchased separately, but a completed room can later
+                            be moved into an active Wedding Mini account.
                         </p>
                         <div className="mt-6 flex flex-col gap-2">
                             <button
@@ -756,7 +756,7 @@ export default function Pricing({ pricing, defaultRegion }: PricingPageProps) {
                             Private by default
                         </h2>
                         <p className="mt-3 text-text-muted">
-                            Your Ulo Room or Family Archive is private unless
+                            Your Ulo Room or Wedding Mini is private unless
                             you choose to share it.
                         </p>
                     </div>
@@ -800,13 +800,13 @@ export default function Pricing({ pricing, defaultRegion }: PricingPageProps) {
                     <div className="mt-8 rounded-2xl border border-border-subtle bg-surface/20 p-6 text-sm leading-relaxed text-text-muted">
                         <p>
                             <strong className="text-text-primary">
-                                Full Rooms
+                                Wedding Max rooms
                             </strong>{' '}
                             One-off purchases. They do not renew automatically.
                         </p>
                         <p className="mt-2">
                             <strong className="text-text-primary">
-                                Family Archive
+                                Wedding Mini
                             </strong>{' '}
                             Monthly and yearly subscriptions renew automatically
                             until cancelled. Access continues to the end of the
@@ -886,7 +886,7 @@ export default function Pricing({ pricing, defaultRegion }: PricingPageProps) {
 
             <StickyCTA
                 price={region.full_room_formatted}
-                label="Create a Full Room"
+                label="Create your Wedding Max room"
                 href="/weddings/create"
             />
         </>

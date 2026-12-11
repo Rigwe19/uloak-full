@@ -305,7 +305,7 @@ class HouseAccessController extends Controller
         $requestedType = $validated['room_type'] ?? 'general';
         $requestedTier = $validated['tier_type'] ?? null;
         if ($requestedKind === 'event' && (in_array($requestedType, $paywalledTypes, true) || $requestedTier === 'full_room' || $requestedTier === 'family_archive')) {
-            return redirect()->route('weddings.create', ['type' => $requestedType !== 'general' ? $requestedType : 'wedding'])->with('info', 'This occasion requires a paid Full Room — pick the type and checkout at the same price.');
+            return redirect()->route('weddings.create', ['type' => $requestedType !== 'general' ? $requestedType : 'wedding'])->with('info', 'This occasion requires Wedding Max — pick the type and checkout at the same price.');
         }
 
         $owner = User::findOrFail($ownerId);

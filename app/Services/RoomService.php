@@ -50,8 +50,8 @@ class RoomService
         $paywalledTypes = ['wedding', 'birthday', 'burial', 'memorial', 'anniversary', 'graduation'];
         if (in_array($data['room_type'] ?? null, $paywalledTypes, true) && $tier === RoomTier::Starter) {
             $msg = ($data['room_type'] ?? null) === 'wedding'
-                ? 'Wedding Rooms require a paid Full Room. Start yours at /weddings — ₦150,000 one-off.'
-                : 'This Room type requires a Full Room purchase. See /pricing.';
+                ? 'Wedding Rooms require Wedding Max. Start yours at /weddings — ₦150,000 one-off.'
+                : 'This Room type requires a Wedding Max purchase. See /pricing.';
             throw ValidationException::withMessages(['room_type' => $msg]);
         }
 
@@ -76,11 +76,11 @@ class RoomService
             $data['contributions_closed_at'] = null;
         } elseif ($tier === RoomTier::FullRoom) {
             throw ValidationException::withMessages([
-                'tier_type' => 'Full Rooms require payment. Create yours at /weddings/create or /pricing.',
+                'tier_type' => 'Wedding Max requires payment. Create yours at /weddings/create or /pricing.',
             ]);
         } elseif ($tier === RoomTier::FamilyArchive) {
             throw ValidationException::withMessages([
-                'tier_type' => 'Family Archives require an active subscription. See /pricing.',
+                'tier_type' => 'Wedding Mini requires an active subscription. See /pricing.',
             ]);
         }
 
