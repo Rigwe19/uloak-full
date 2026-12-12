@@ -250,10 +250,12 @@ Route::get('/checkout/{payment}', function (Request $request, Payment $payment) 
 
 // Public: provider cancel redirects may arrive without a session cookie.
 Route::get('/billing/cancel/{provider}', [CheckoutController::class, 'cancelled'])->name('billing.cancelled');
+// Public: the callback only verifies provider-side from the reference; requiring
+// a web session here bounces mobile WebView redirects to /login inside the WebView.
+Route::get('/billing/callback/{provider}', [CheckoutController::class, 'callback'])->name('billing.callback');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/billing/checkout', [CheckoutController::class, 'store'])->name('billing.checkout');
-    Route::get('/billing/callback/{provider}', [CheckoutController::class, 'callback'])->name('billing.callback');
     Route::get('/billing/payments/{payment}/status', [CheckoutController::class, 'status'])->name('billing.status');
 
     Route::post('/billing/subscriptions', [SubscriptionController::class, 'store'])->name('billing.subscriptions.store');

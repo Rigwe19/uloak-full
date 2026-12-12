@@ -334,6 +334,13 @@ test('checkout endpoint returns access_code callback and cancel urls for paystac
     $response->assertJsonPath('cancel_url', 'https://app.test/billing/cancel/paystack');
 });
 
+test('paystack callback is reachable without a web session', function () {
+    // No actingAs: the mobile WebView has no Laravel session cookie, so the
+    // callback must not bounce to /login (missing reference -> pricing).
+    $this->get(route('billing.callback', ['provider' => 'paystack']))
+        ->assertRedirect(route('pricing'));
+});
+
 test('stripe initialize returns callback and cancel urls for the mobile webview', function () {
     config(['services.stripe.secret_key' => 'sk_test_dummy']);
 
