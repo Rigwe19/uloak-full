@@ -57,11 +57,16 @@ Route::get('/.well-known/assetlinks.json', [WellKnownController::class, 'assetLi
 // discovery view (teasers + upgrade CTAs), viewers get the full feed.
 // Individual stories stay gated by StoryPolicy::view.
 Route::get('/creators/{refCode}', [CreatorController::class, 'show'])->name('creators.show');
-Route::get('/watch', [WatchController::class, 'index'])->name('watch.index');
-Route::get('/watch/featured', [WatchController::class, 'featured'])->name('watch.featured');
+Route::get('/watch', [WatchController::class, 'index'])->middleware('role:viewer')->name('watch.index');
+Route::get('/watch/featured', [WatchController::class, 'featured'])->middleware('role:viewer')->name('watch.featured');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::post('/creators', [CreatorController::class, 'store'])->name('creators.store');
+    Route::post('/creators', [CreatorController::class, 'store'])->middleware('role:creator')->name('creators.store');
+    Route::post('/creators/{refCode}/follow', [CreatorController::class, 'follow'])->middleware('role:viewer')->name('creators.follow');
+    Route::delete('/creators/{refCode}/follow', [CreatorController::class, 'unfollow'])->middleware('role:viewer')->name('creators.unfollow');
+    Route::post('/creators/{refCode}/subscribe', [CreatorController::class, 'subscribe'])->middleware('role:viewer')->name('creators.subscribe');
+    Route::get('/creator/settings', [CreatorController::class, 'settings'])->middleware('role:creator')->name('creators.settings');
+    Route::post('/creator/settings', [CreatorController::class, 'updateSettings'])->middleware('role:creator')->name('creators.settings.update');
 });
 
 // Waiting List
@@ -142,7 +147,7 @@ Route::middleware(['auth'])->group(function () {
     })->name('passkey.index');
 });
 
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth', 'verified', 'role:creator,business_admin'])->group(function () {
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     Route::prefix('dashboard')->name('dashboard.')->group(function () {

@@ -26,6 +26,9 @@ class CreatorProfileFactory extends Factory
             'commission_rate' => null,
             'is_approved_vip' => false,
             'payout_details' => null,
+            'subscription_prices' => null,
+            'subscriptions_enabled' => true,
+            'in_platform_pass' => false,
         ];
     }
 

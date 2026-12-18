@@ -3,7 +3,9 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\StoryVisibility;
 use App\Enums\SubscriptionTier;
+use App\Enums\UserRole;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -34,6 +36,15 @@ class User extends Authenticatable implements PasskeyUser
     use TwoFactorAuthenticatable;
 
     protected $appends = ['avatar_url', 'house_thumbnail_url', 'house_pattern_upload_url'];
+
+    private bool $platformPassResolved = false;
+
+    private ?Subscription $platformPassCache = null;
+
+    private bool $passSlotsResolved = false;
+
+    /** @var array<int, int> */
+    private array $passSlotsCache = [];
 
     public function getAvatarUrlAttribute(): string
     {
@@ -134,7 +145,7 @@ class User extends Authenticatable implements PasskeyUser
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
             'is_admin' => 'boolean',
-            'role' => 'string',
+            'role' => UserRole::class,
             'privacy_settings' => 'array',
         ];
     }
@@ -185,7 +196,29 @@ class User extends Authenticatable implements PasskeyUser
 
     public function isBusinessAdmin(): bool
     {
-        return $this->role === 'business_admin';
+        return $this->role === UserRole::BusinessAdmin;
+    }
+
+    public function isViewer(): bool
+    {
+        return $this->role === UserRole::Viewer;
+    }
+
+    public function isCreatorAccount(): bool
+    {
+        return $this->role === UserRole::Creator;
+    }
+
+    /**
+     * Landing route for this account after login or registration.
+     */
+    public function homePath(): string
+    {
+        if ($this->is_admin) {
+            return '/admin';
+        }
+
+        return $this->role?->homePath() ?? '/dashboard';
     }
 
     public function clients(): HasMany
@@ -208,7 +241,7 @@ class User extends Authenticatable implements PasskeyUser
         return $this->hasOne(CreatorProfile::class);
     }
 
-    public function isCreator(): bool
+    public function hasCreatorProfile(): bool
     {
         return $this->creatorProfile()->exists();
     }
@@ -220,31 +253,175 @@ class User extends Authenticatable implements PasskeyUser
         return $profile !== null && $profile->isVip();
     }
 
+    public function creatorFollows(): HasMany
+    {
+        return $this->hasMany(CreatorFollow::class);
+    }
+
+    public function platformPassSelections(): HasMany
+    {
+        return $this->hasMany(PlatformPassSelection::class);
+    }
+
+    /**
+     * Any active viewer subscription: a platform pass or a creator one.
+     */
     public function activeViewerSubscription(): ?Subscription
     {
         return $this->subscriptions()
             ->where('status', 'active')
             ->where('current_period_end', '>', now())
-            ->whereIn('tier', [
-                SubscriptionTier::ViewerMonthly->value,
-                SubscriptionTier::ViewerYearly->value,
-                SubscriptionTier::ViewerVipMonthly->value,
-                SubscriptionTier::ViewerVipYearly->value,
-            ])
+            ->whereIn('tier', SubscriptionTier::viewerValues())
             ->latest('current_period_end')
             ->first();
     }
 
+    /**
+     * The active platform-wide pass (creator_profile_id NULL).
+     */
+    public function platformPass(): ?Subscription
+    {
+        if ($this->platformPassResolved) {
+            return $this->platformPassCache;
+        }
+
+        $this->platformPassResolved = true;
+
+        return $this->platformPassCache = $this->subscriptions()
+            ->whereNull('creator_profile_id')
+            ->where('status', 'active')
+            ->where('current_period_end', '>', now())
+            ->whereIn('tier', SubscriptionTier::viewerValues())
+            ->latest('current_period_end')
+            ->first();
+    }
+
+    public function activeCreatorSubscription(int $creatorProfileId): ?Subscription
+    {
+        return $this->subscriptions()
+            ->where('creator_profile_id', $creatorProfileId)
+            ->where('status', 'active')
+            ->where('current_period_end', '>', now())
+            ->whereIn('tier', SubscriptionTier::viewerValues())
+            ->latest('current_period_end')
+            ->first();
+    }
+
+    public function hasPlatformPass(): bool
+    {
+        return $this->platformPass() !== null;
+    }
+
+    /**
+     * Active subscription to one creator, optionally requiring the VIP level.
+     */
+    public function hasCreatorSubscriptionFor(int $creatorProfileId, bool $vipRequired = false): bool
+    {
+        $tiers = $vipRequired
+            ? [SubscriptionTier::ViewerVipMonthly->value, SubscriptionTier::ViewerVipYearly->value]
+            : SubscriptionTier::viewerValues();
+
+        return $this->subscriptions()
+            ->where('creator_profile_id', $creatorProfileId)
+            ->where('status', 'active')
+            ->where('current_period_end', '>', now())
+            ->whereIn('tier', $tiers)
+            ->exists();
+    }
+
+    /**
+     * Creator ids currently occupying this viewer's platform pass slots.
+     *
+     * @return array<int, int>
+     */
+    public function passSlotCreatorIds(): array
+    {
+        if ($this->passSlotsResolved) {
+            return $this->passSlotsCache;
+        }
+
+        $this->passSlotsResolved = true;
+
+        return $this->passSlotsCache = $this->platformPassSelections()
+            ->where('period_end', '>', now())
+            ->pluck('creator_profile_id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+    }
+
+    public function hasPassSlotFor(int $creatorProfileId): bool
+    {
+        return in_array($creatorProfileId, $this->passSlotCreatorIds(), true);
+    }
+
     public function canWatchVipStories(): bool
     {
-        $sub = $this->activeViewerSubscription();
+        $pass = $this->platformPass();
 
-        return $sub !== null && $sub->isVipViewer();
+        if ($pass !== null && $pass->tier->isVipViewer()) {
+            return true;
+        }
+
+        return $this->subscriptions()
+            ->whereNotNull('creator_profile_id')
+            ->where('status', 'active')
+            ->where('current_period_end', '>', now())
+            ->whereIn('tier', [SubscriptionTier::ViewerVipMonthly->value, SubscriptionTier::ViewerVipYearly->value])
+            ->exists();
     }
 
     public function canWatchNormalStories(): bool
     {
         return $this->activeViewerSubscription() !== null;
+    }
+
+    /**
+     * Entitlement for one story.
+     *
+     * Free stories are open to every viewer. Paid stories need a direct
+     * subscription to that creator OR a platform pass slot. VIP stories
+     * additionally need the VIP level from whichever subscription applies.
+     */
+    public function canWatchStory(Story $story): bool
+    {
+        if ($story->user_id !== null && $story->user_id === $this->id) {
+            return true;
+        }
+
+        if (! $this->isViewer()) {
+            return false;
+        }
+
+        if ($story->visibility === StoryVisibility::Normal) {
+            return true;
+        }
+
+        $creatorProfileId = $story->user_id !== null
+            ? CreatorProfile::where('user_id', $story->user_id)->value('id')
+            : null;
+
+        $vipRequired = $story->visibility === StoryVisibility::Vip;
+
+        if ($creatorProfileId !== null && $this->hasCreatorSubscriptionFor((int) $creatorProfileId, $vipRequired)) {
+            return true;
+        }
+
+        $pass = $this->platformPass();
+
+        if ($pass === null) {
+            return false;
+        }
+
+        if ($vipRequired && ! $pass->tier->isVipViewer()) {
+            return false;
+        }
+
+        // Platform-owned content is included in the pass.
+        if ($creatorProfileId === null) {
+            return true;
+        }
+
+        return $this->hasPassSlotFor($creatorProfileId);
     }
 
     public function activeSubscription(): ?Subscription

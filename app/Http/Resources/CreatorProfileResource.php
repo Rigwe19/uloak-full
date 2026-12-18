@@ -24,6 +24,10 @@ class CreatorProfileResource extends JsonResource
             'is_vip' => $this->isVip(),
             'ref_code' => $this->ref_code,
             'split_pct' => $this->splitPct(),
+            'subscriptions_enabled' => (bool) $this->subscriptions_enabled,
+            'in_platform_pass' => (bool) $this->in_platform_pass,
+            'followers_count' => $this->followers()->count(),
+            'subscription_prices' => $this->subscription_prices,
             'created_at' => $this->created_at?->toIso8601String(),
         ];
     }

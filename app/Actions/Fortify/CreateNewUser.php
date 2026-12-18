@@ -4,6 +4,7 @@ namespace App\Actions\Fortify;
 
 use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
+use App\Enums\UserRole;
 use App\Models\User;
 use App\Services\PersonService;
 use Illuminate\Support\Facades\Validator;
@@ -23,14 +24,20 @@ class CreateNewUser implements CreatesNewUsers
         Validator::make($input, [
             ...$this->profileRules(),
             'password' => $this->passwordRules(),
-            'role' => ['nullable', 'string', 'in:user,business_admin'],
+            'role' => ['nullable', 'string', 'in:user,viewer,creator,business_admin'],
         ])->validate();
+
+        $role = match ($input['role'] ?? null) {
+            'viewer' => UserRole::Viewer,
+            'business_admin' => UserRole::BusinessAdmin,
+            default => UserRole::Creator,
+        };
 
         $user = User::create([
             'name' => $input['name'],
             'email' => $input['email'],
             'password' => $input['password'],
-            'role' => $input['role'] ?? 'user',
+            'role' => $role,
         ]);
 
         app(PersonService::class)->findOrCreateForUser($user);

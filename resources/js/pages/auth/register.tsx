@@ -109,7 +109,7 @@ export default function Register({ doorTransition, doorRedirect }: Props) {
         email: '',
         password: '',
         password_confirmation: '',
-        role: 'user',
+        role: 'creator' as 'viewer' | 'creator' | 'business_admin',
     });
 
     const handleComplete = useCallback(() => {
@@ -141,10 +141,11 @@ export default function Register({ doorTransition, doorRedirect }: Props) {
                 >
                     <Head title="Establish Your Legacy" />
                     <h1 className="mb-2 text-3xl font-bold text-text-primary">
-                        Build Your House
+                        Begin your story
                     </h1>
                     <p className="mb-8 text-text-muted">
-                        Begin documenting your family's eternal narrative.
+                        Watch stories from creators, or build a house for your
+                        own family's memories.
                     </p>
 
                     <form onSubmit={submit} className="space-y-6 text-left">
@@ -153,12 +154,31 @@ export default function Register({ doorTransition, doorRedirect }: Props) {
                             <label className="ml-1 text-[10px] font-bold tracking-widest text-text-muted uppercase">
                                 Account Type
                             </label>
-                            <div className="flex gap-3">
+                            <div className="grid gap-3 sm:grid-cols-3">
                                 <button
                                     type="button"
-                                    onClick={() => setData('role', 'user')}
-                                    className={`flex flex-1 items-center gap-3 rounded-2xl border px-5 py-3.5 text-sm transition-all ${
-                                        data.role === 'user'
+                                    onClick={() => setData('role', 'viewer')}
+                                    className={`flex items-center gap-3 rounded-2xl border px-5 py-3.5 text-sm transition-all ${
+                                        data.role === 'viewer'
+                                            ? 'border-accent-gold/50 bg-accent-gold/5 text-accent-gold'
+                                            : 'border-border-subtle bg-surface text-text-muted hover:border-accent-gold/30'
+                                    }`}
+                                >
+                                    <Eye size={18} />
+                                    <div className="flex flex-col items-start">
+                                        <span className="text-xs font-semibold">
+                                            Viewer
+                                        </span>
+                                        <span className="text-[10px] text-text-muted">
+                                            Watch stories
+                                        </span>
+                                    </div>
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setData('role', 'creator')}
+                                    className={`flex items-center gap-3 rounded-2xl border px-5 py-3.5 text-sm transition-all ${
+                                        data.role === 'creator'
                                             ? 'border-accent-gold/50 bg-accent-gold/5 text-accent-gold'
                                             : 'border-border-subtle bg-surface text-text-muted hover:border-accent-gold/30'
                                     }`}
@@ -166,10 +186,10 @@ export default function Register({ doorTransition, doorRedirect }: Props) {
                                     <User size={18} />
                                     <div className="flex flex-col items-start">
                                         <span className="text-xs font-semibold">
-                                            Personal
+                                            Creator
                                         </span>
                                         <span className="text-[10px] text-text-muted">
-                                            Family legacy & stories
+                                            Share your story
                                         </span>
                                     </div>
                                 </button>
@@ -178,7 +198,7 @@ export default function Register({ doorTransition, doorRedirect }: Props) {
                                     onClick={() =>
                                         setData('role', 'business_admin')
                                     }
-                                    className={`flex flex-1 items-center gap-3 rounded-2xl border px-5 py-3.5 text-sm transition-all ${
+                                    className={`flex items-center gap-3 rounded-2xl border px-5 py-3.5 text-sm transition-all ${
                                         data.role === 'business_admin'
                                             ? 'border-accent-gold/50 bg-accent-gold/5 text-accent-gold'
                                             : 'border-border-subtle bg-surface text-text-muted hover:border-accent-gold/30'
@@ -190,7 +210,7 @@ export default function Register({ doorTransition, doorRedirect }: Props) {
                                             Business
                                         </span>
                                         <span className="text-[10px] text-text-muted">
-                                            Manage client projects
+                                            Manage projects
                                         </span>
                                     </div>
                                 </button>

@@ -645,9 +645,9 @@ export default function Pricing({ pricing, defaultRegion }: PricingPageProps) {
                     </motion.div>
                 </div>
 
-                {/* Viewer subscriptions — watch creator stories */}
+                {/* Ulo Pass — platform subscription with creator slots */}
                 <div className="mx-auto mt-10 grid max-w-7xl gap-8 md:grid-cols-2">
-                    {/* Viewer Standard */}
+                    {/* Ulo Pass */}
                     <motion.div
                         initial="hidden"
                         whileInView="show"
@@ -659,11 +659,13 @@ export default function Pricing({ pricing, defaultRegion }: PricingPageProps) {
                             For viewers
                         </p>
                         <h3 className="mt-2 text-2xl font-light text-text-primary">
-                            Viewer
+                            Ulo Pass
                         </h3>
                         <p className="mt-1 text-sm text-text-muted italic">
-                            Watch all normal creator stories. Creators earn a
-                            share when you subscribe via their link.
+                            Ulo premium content plus 5 creator slots of your
+                            choice. A share of pass revenue goes to the creators
+                            you watch. You can also subscribe to a creator
+                            directly on their page.
                         </p>
                         <div className="mt-6">
                             <span className="text-4xl font-light text-text-primary">
@@ -696,7 +698,7 @@ export default function Pricing({ pricing, defaultRegion }: PricingPageProps) {
                         </div>
                     </motion.div>
 
-                    {/* Viewer VIP */}
+                    {/* Ulo Pass VIP */}
                     <motion.div
                         initial="hidden"
                         whileInView="show"
@@ -709,11 +711,11 @@ export default function Pricing({ pricing, defaultRegion }: PricingPageProps) {
                             For VIP viewers
                         </p>
                         <h3 className="mt-2 text-2xl font-light text-text-primary">
-                            Viewer VIP
+                            Ulo Pass VIP
                         </h3>
                         <p className="mt-1 text-sm text-text-muted italic">
-                            Everything in Viewer, plus VIP stories pushed to a
-                            featured feed.
+                            Everything in the pass, plus VIP stories from the
+                            creators in your slots.
                         </p>
                         <div className="mt-6">
                             <span className="text-4xl font-light text-text-primary">

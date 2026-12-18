@@ -2,40 +2,23 @@
 
 namespace App\Policies;
 
-use App\Enums\StoryVisibility;
 use App\Models\Story;
 use App\Models\User;
 
 class StoryPolicy
 {
     /**
-     * Viewer gating: normal stories require any active viewer subscription;
-     * VIP stories require an active VIP viewer subscription. Owners and the
+     * Viewer gating: free stories are open to viewers; paid/VIP stories need
+     * a direct creator subscription or a platform pass slot. Owners and the
      * story contributor always pass.
      */
     public function view(?User $user, Story $story): bool
     {
-        if ($story->visibility !== StoryVisibility::Vip) {
-            if ($user === null) {
-                return false;
-            }
-
-            if ($story->user_id !== null && $story->user_id === $user->id) {
-                return true;
-            }
-
-            return $user->canWatchNormalStories();
-        }
-
         if ($user === null) {
             return false;
         }
 
-        if ($story->user_id !== null && $story->user_id === $user->id) {
-            return true;
-        }
-
-        return $user->canWatchVipStories();
+        return $user->canWatchStory($story);
     }
 
     /**

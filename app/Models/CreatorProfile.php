@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Enums\CreatorType;
+use App\Enums\Region;
+use App\Enums\SubscriptionTier;
 use Database\Factories\CreatorProfileFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -30,6 +32,9 @@ class CreatorProfile extends Model
         'commission_rate',
         'is_approved_vip',
         'payout_details',
+        'subscription_prices',
+        'subscriptions_enabled',
+        'in_platform_pass',
     ];
 
     protected static function booted(): void
@@ -49,6 +54,46 @@ class CreatorProfile extends Model
     public function earnings(): HasMany
     {
         return $this->hasMany(CreatorEarning::class);
+    }
+
+    public function followers(): HasMany
+    {
+        return $this->hasMany(CreatorFollow::class);
+    }
+
+    public function subscriptions(): HasMany
+    {
+        return $this->hasMany(Subscription::class);
+    }
+
+    public function poolPayouts(): HasMany
+    {
+        return $this->hasMany(PlatformPoolPayout::class);
+    }
+
+    /**
+     * Price key used inside the per-region `subscription_prices` map.
+     */
+    public static function priceKeyFor(SubscriptionTier $tier): string
+    {
+        return match ($tier) {
+            SubscriptionTier::ViewerMonthly => 'monthly',
+            SubscriptionTier::ViewerYearly => 'yearly',
+            SubscriptionTier::ViewerVipMonthly => 'vip_monthly',
+            SubscriptionTier::ViewerVipYearly => 'vip_yearly',
+            default => throw new \InvalidArgumentException('Only viewer tiers can price a creator subscription.'),
+        };
+    }
+
+    /**
+     * The creator's own price for a region/tier, or null to use the
+     * platform default from config/pricing.php.
+     */
+    public function priceFor(Region $region, SubscriptionTier $tier): ?int
+    {
+        $price = $this->subscription_prices[$region->value][self::priceKeyFor($tier)] ?? null;
+
+        return $price !== null ? (int) $price : null;
     }
 
     /**
@@ -81,6 +126,9 @@ class CreatorProfile extends Model
             'commission_rate' => 'float',
             'is_approved_vip' => 'boolean',
             'payout_details' => 'array',
+            'subscription_prices' => 'array',
+            'subscriptions_enabled' => 'boolean',
+            'in_platform_pass' => 'boolean',
         ];
     }
 }

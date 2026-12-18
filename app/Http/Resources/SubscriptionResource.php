@@ -28,6 +28,13 @@ class SubscriptionResource extends JsonResource
             'region' => $this->region?->value,
             'currency' => $this->currency,
             'referred_creator_profile_id' => $this->referred_creator_profile_id,
+            'creator_profile_id' => $this->creator_profile_id,
+            'is_platform_pass' => $this->isPlatformPass(),
+            'creator' => $this->whenLoaded('creatorProfile', fn () => $this->creatorProfile ? [
+                'id' => $this->creatorProfile->id,
+                'ref_code' => $this->creatorProfile->ref_code,
+                'name' => $this->creatorProfile->user?->name,
+            ] : null),
             'created_at' => $this->created_at?->toIso8601String(),
         ];
     }

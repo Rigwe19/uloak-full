@@ -152,4 +152,32 @@ return [
         'vip_split_pct' => 80.0,
         'vip_approval_required' => true,
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Platform Pass (all-access viewer subscription)
+    |--------------------------------------------------------------------------
+    |
+    | The pass covers Ulo premium content plus a limited number of creator
+    | slots per viewer. A fixed share of pass revenue feeds the creator pool,
+    | split by watch time. Both caps protect the platform margin.
+    |
+    */
+
+    'platform_pass' => [
+        'creator_slots' => 5,
+        'creator_pool_pct' => 40.0,
+        'base_currency' => 'USD',
+    ],
+
+    /*
+    | FX rates into the pool base currency (USD). Update when rates move;
+    | pool settlements use these to compare revenue across regions.
+    */
+    'fx_to_usd' => [
+        'USD' => 1.0,
+        'NGN' => 0.00065,
+        'GBP' => 1.27,
+        'EUR' => 1.08,
+    ],
 ];

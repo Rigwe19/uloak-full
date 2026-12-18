@@ -115,8 +115,8 @@ PAYPAL_WEBHOOK_ID=...
 | **Starter (free)** | 1 active Starter per `user.id`, 50 contributions, 1 GB, 30 days, individual downloads only | Free, no card |
 | **Full Room (one-off)** | 10 GB, 12 months online, unlimited guests/contribs within 10 GB, bulk download, QR, slideshow, personalised cover. **One payment per Room/occasion.** Completed Full Rooms can be moved into an active Family Archive. | Regional price (below) |
 | **Family Archive (recurring)** | 25 GB pooled, whole-family no per-person fee, admin-controlled, cancel-anytime (access to period end) | Monthly / Yearly per region, renews until canceled |
-| **Viewer Standard (recurring)** | Watch all **normal** creator stories platform-wide. Creator earns 70% when you subscribe via their link/page. | Nigeria ₦2,000/mo · ₦20,000/yr; UK £4.99/mo · £49/yr; US $5.99/mo · $59/yr; EU €5.99/mo · €59/yr; Rest of Africa $2.99/mo · $29/yr |
-| **Viewer VIP (recurring)** | Everything in Viewer **plus VIP stories** pushed in the featured feed (`/watch/featured`). Creator earns 80%. | Nigeria ₦3,500/mo · ₦35,000/yr; UK £7.99/mo · £79/yr; US $9.99/mo · $99/yr; EU €9.99/mo · €99/yr; Rest of Africa $4.99/mo · $49/yr |
+| **Creator subscription (recurring)** | Unlocks **one creator's** paid stories; VIP tier unlocks their VIP stories. Creator keeps 70% (80% VIP). | Set by each creator per region; falls back to the viewer_* defaults below |
+| **Ulo Pass (recurring)** | Platform premium content plus a limited number of **creator slots** (default 5). A capped share of pass revenue (default 40%) funds a creator pool split by watch time; the platform keeps the rest. | Viewer prices below (Standard/VIP): Nigeria ₦2,000/₦3,500 · UK £4.99/£7.99 · US $5.99/$9.99 · EU €5.99/€9.99 · Rest of Africa $2.99/$4.99 (monthly) |
 
 ### Region matrix — `config/pricing.php` (minor units, single currency per card)
 

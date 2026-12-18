@@ -14,6 +14,8 @@ interface WatchStory {
     visibility: string;
     is_featured: boolean;
     creator: string | null;
+    creator_ref?: string | null;
+    locked?: boolean;
     created_at: string | null;
 }
 
@@ -22,10 +24,12 @@ interface Props {
     locked: boolean;
     isGuest: boolean;
     isVipViewer: boolean;
+    hasPlatformPass?: boolean;
+    slotCount?: number;
     featured: WatchStory[];
     stories: WatchStory[];
     teasers: WatchStory[];
-    stats: { normal: number; vip: number };
+    stats: { normal: number; paid?: number; vip: number };
 }
 
 function LockedTeaserCard({ story }: { story: WatchStory }) {
@@ -95,8 +99,8 @@ function LockedView({
                             className="mx-auto mt-4 max-w-2xl text-lg leading-relaxed font-light text-text-muted"
                         >
                             {stats.normal + stats.vip > 0
-                                ? `Creators have shared ${stats.normal} ${stats.normal === 1 ? 'story' : 'stories'}${stats.vip > 0 ? `, including ${stats.vip} VIP ${stats.vip === 1 ? 'story' : 'stories'}` : ''}. Subscribe once to unlock them all.`
-                                : 'Creators are preparing their first stories. Be ready when they drop — pick a viewer plan today.'}
+                                ? `Creators have shared ${stats.normal} free ${stats.normal === 1 ? 'story' : 'stories'}${stats.vip > 0 ? `, including ${stats.vip} VIP ${stats.vip === 1 ? 'story' : 'stories'}` : ''}. Watch free, or subscribe to a creator for everything.`
+                                : 'Creators are preparing their first stories. Be ready when they drop.'}
                         </motion.p>
                         <motion.div
                             variants={fadeUp}
@@ -104,7 +108,7 @@ function LockedView({
                         >
                             <Link href="/pricing">
                                 <Button size="lg" className="font-semibold">
-                                    See viewer plans
+                                    See Ulo Pass plans
                                 </Button>
                             </Link>
                             {isGuest && (
@@ -147,6 +151,8 @@ export default function WatchIndex({
     locked,
     isGuest,
     isVipViewer,
+    hasPlatformPass,
+    slotCount,
     featured,
     stories,
     teasers,
@@ -170,15 +176,15 @@ export default function WatchIndex({
                 <div>
                     <h1 className="text-3xl font-bold tracking-tight">Watch</h1>
                     <p className="mt-2 text-sm opacity-70">
-                        {isVipViewer
-                            ? 'VIP access — VIP stories are pushed to you first.'
-                            : 'Standard viewer access — upgrade to VIP to unlock VIP stories.'}
+                        Free stories play for everyone.{' '}
+                        {hasPlatformPass
+                            ? `Ulo Pass active — ${slotCount ?? 0} creator slots in use.`
+                            : 'Subscribe to a creator or get the Ulo Pass to unlock paid stories.'}
                     </p>
-                    {!isVipViewer && (
-                        <Link href="/pricing" className="mt-4 inline-block underline">
-                            Upgrade to Viewer VIP
-                        </Link>
-                    )}
+                    <div className="mt-4 flex flex-wrap gap-4 text-sm underline">
+                        {!isVipViewer && <Link href="/pricing">Upgrade to VIP</Link>}
+                        <Link href="/pricing">Get the Ulo Pass</Link>
+                    </div>
                 </div>
 
                 {featured.length > 0 && (
@@ -204,8 +210,21 @@ export default function WatchIndex({
                         <div className="grid gap-4 md:grid-cols-2">
                             {stories.map((s) => (
                                 <article key={s.id} className="rounded-xl border p-4">
-                                    <h3 className="font-semibold">{s.title}</h3>
+                                    <div className="flex items-center justify-between gap-2 text-[10px] font-bold tracking-widest uppercase">
+                                        <span className={s.visibility === 'vip' ? 'text-accent-gold' : 'opacity-60'}>
+                                            {s.visibility === 'vip' ? 'VIP' : s.visibility === 'paid' ? 'Subscribers' : 'Free'}
+                                        </span>
+                                        {s.locked ? <Lock size={14} /> : <Clapperboard size={14} />}
+                                    </div>
+                                    <h3 className="mt-1 font-semibold">{s.title}</h3>
                                     <p className="text-xs opacity-60">{s.creator ?? 'Unknown creator'}</p>
+                                    {s.locked && s.creator_ref ? (
+                                        <Link href={`/creators/${s.creator_ref}`} className="mt-2 inline-block text-xs underline">
+                                            Subscribe to unlock
+                                        </Link>
+                                    ) : (
+                                        <span className="mt-2 inline-block text-xs opacity-60">Ready to watch</span>
+                                    )}
                                 </article>
                             ))}
                         </div>

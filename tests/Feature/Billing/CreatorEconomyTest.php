@@ -139,7 +139,7 @@ test('verify is idempotent for subscription and earning', function () {
 });
 
 test('standard viewer can watch normal but not vip stories', function () {
-    $viewer = User::factory()->create();
+    $viewer = User::factory()->viewer()->create();
     Subscription::factory()->create([
         'user_id' => $viewer->id,
         'tier' => SubscriptionTier::ViewerMonthly,
@@ -157,7 +157,7 @@ test('standard viewer can watch normal but not vip stories', function () {
 });
 
 test('vip viewer can watch vip stories', function () {
-    $viewer = User::factory()->create();
+    $viewer = User::factory()->viewer()->create();
     Subscription::factory()->create([
         'user_id' => $viewer->id,
         'tier' => SubscriptionTier::ViewerVipMonthly,
@@ -171,11 +171,18 @@ test('vip viewer can watch vip stories', function () {
     expect($viewer->can('view', $vip))->toBeTrue();
 });
 
-test('guest without subscription cannot watch', function () {
-    $guest = User::factory()->create();
+test('a viewer can watch free stories without a subscription', function () {
+    $viewer = User::factory()->viewer()->create();
     $normal = Story::factory()->create(['visibility' => 'normal']);
 
-    expect($guest->can('view', $normal))->toBeFalse();
+    expect($viewer->can('view', $normal))->toBeTrue();
+});
+
+test('a creator account cannot watch stories', function () {
+    $creator = User::factory()->creator()->create();
+    $normal = Story::factory()->create(['visibility' => 'normal']);
+
+    expect($creator->can('view', $normal))->toBeFalse();
 });
 
 test('normal creator cannot publish vip story', function () {
@@ -200,7 +207,7 @@ test('watch pages render locked discovery instead of 403', function () {
     $this->get(route('watch.featured'))->assertOk()->assertSee('"locked":true', false);
 
     // Standard viewer: index unlocked, featured locked (no 403).
-    $standard = User::factory()->create();
+    $standard = User::factory()->viewer()->create();
     Subscription::factory()->create([
         'user_id' => $standard->id,
         'tier' => SubscriptionTier::ViewerMonthly,
@@ -213,7 +220,7 @@ test('watch pages render locked discovery instead of 403', function () {
     $this->get(route('watch.featured'))->assertOk()->assertSee('"locked":true', false);
 
     // VIP viewer: everything unlocked.
-    $vip = User::factory()->create();
+    $vip = User::factory()->viewer()->create();
     Subscription::factory()->create([
         'user_id' => $vip->id,
         'tier' => SubscriptionTier::ViewerVipMonthly,

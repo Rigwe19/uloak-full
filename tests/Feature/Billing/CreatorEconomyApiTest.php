@@ -38,13 +38,14 @@ test('authenticated user can become a creator via api', function () {
     $this->assertDatabaseHas('creator_profiles', ['user_id' => $this->user->id]);
 });
 
-test('watch index requires viewer subscription', function () {
-    $this->actingAs($this->user);
+test('watch index is free for viewers and richer with a subscription', function () {
+    $viewer = User::factory()->viewer()->create();
+    $this->actingAs($viewer);
 
-    $this->getJson('/api/v1/watch')->assertForbidden();
+    $this->getJson('/api/v1/watch')->assertOk();
 
     Subscription::factory()->create([
-        'user_id' => $this->user->id,
+        'user_id' => $viewer->id,
         'tier' => SubscriptionTier::ViewerMonthly,
         'status' => 'active',
         'current_period_end' => now()->addMonth(),
@@ -59,7 +60,7 @@ test('watch index requires viewer subscription', function () {
 });
 
 test('watch index pushes featured vip stories for vip viewers', function () {
-    $vip = User::factory()->create();
+    $vip = User::factory()->viewer()->create();
     Subscription::factory()->create([
         'user_id' => $vip->id,
         'tier' => SubscriptionTier::ViewerVipMonthly,
@@ -78,20 +79,21 @@ test('watch index pushes featured vip stories for vip viewers', function () {
 });
 
 test('watch featured is vip only via api', function () {
+    $standard = User::factory()->viewer()->create();
     Subscription::factory()->create([
-        'user_id' => $this->user->id,
+        'user_id' => $standard->id,
         'tier' => SubscriptionTier::ViewerMonthly,
         'status' => 'active',
         'current_period_end' => now()->addMonth(),
     ]);
 
-    $this->actingAs($this->user);
+    $this->actingAs($standard);
     $response = $this->getJson('/api/v1/watch/featured');
     $response->assertForbidden();
     $response->assertJsonPath('requires_subscription', true);
     $response->assertJsonPath('required_level', 'viewer_vip');
 
-    $vip = User::factory()->create();
+    $vip = User::factory()->viewer()->create();
     Subscription::factory()->create([
         'user_id' => $vip->id,
         'tier' => SubscriptionTier::ViewerVipYearly,
@@ -156,7 +158,7 @@ test('story show is gated by viewer subscription via api', function () {
     $this->actingAs($this->user);
     $this->getJson("/api/v1/stories/{$vipStory->uuid}")->assertForbidden();
 
-    $vipViewer = User::factory()->create();
+    $vipViewer = User::factory()->viewer()->create();
     Subscription::factory()->create([
         'user_id' => $vipViewer->id,
         'tier' => SubscriptionTier::ViewerVipMonthly,

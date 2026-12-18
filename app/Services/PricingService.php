@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Enums\Region;
 use App\Enums\RoomTier;
+use App\Enums\SubscriptionTier;
+use App\Models\CreatorProfile;
 use Illuminate\Http\Request;
 
 class PricingService
@@ -70,6 +72,50 @@ class PricingService
             'amount' => $this->priceFor($region, $configKey),
             'currency' => $region->currency(),
         ];
+    }
+
+    /**
+     * Price of a subscription to one creator. The creator's own regional
+     * price wins; otherwise the platform default for that tier applies.
+     *
+     * @return array{amount: int, currency: string}
+     */
+    public function creatorCheckoutPrice(CreatorProfile $creator, Region $region, SubscriptionTier $tier): array
+    {
+        if (! $tier->isViewer()) {
+            throw new \InvalidArgumentException('Creator subscriptions use viewer tiers.');
+        }
+
+        if (! $creator->subscriptions_enabled) {
+            throw new \InvalidArgumentException('This creator is not accepting subscriptions.');
+        }
+
+        return [
+            'amount' => $creator->priceFor($region, $tier) ?? $this->priceFor($region, $tier->value),
+            'currency' => $region->currency(),
+        ];
+    }
+
+    /**
+     * Full creator price table per region: creator override or platform default.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public function creatorPriceTable(CreatorProfile $creator): array
+    {
+        $table = [];
+
+        foreach (Region::cases() as $region) {
+            $table[$region->value] = ['currency' => $region->currency()];
+
+            foreach (SubscriptionTier::viewerValues() as $value) {
+                $tier = SubscriptionTier::from($value);
+                $table[$region->value][CreatorProfile::priceKeyFor($tier)] =
+                    $creator->priceFor($region, $tier) ?? $this->priceFor($region, $value);
+            }
+        }
+
+        return $table;
     }
 
     public function formatAmount(int $amountMinor, string $currency): string

@@ -28,6 +28,7 @@ class Subscription extends Model
 
     protected $fillable = [
         'user_id',
+        'creator_profile_id',
         'referred_creator_profile_id',
         'tier',
         'status',
@@ -49,6 +50,20 @@ class Subscription extends Model
     public function referredCreator(): BelongsTo
     {
         return $this->belongsTo(CreatorProfile::class, 'referred_creator_profile_id');
+    }
+
+    public function creatorProfile(): BelongsTo
+    {
+        return $this->belongsTo(CreatorProfile::class);
+    }
+
+    /**
+     * A platform-wide pass (creator_profile_id NULL) rather than a
+     * subscription to one creator.
+     */
+    public function isPlatformPass(): bool
+    {
+        return $this->creator_profile_id === null && $this->tier->isViewer();
     }
 
     public function isViewer(): bool

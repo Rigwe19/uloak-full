@@ -3,6 +3,7 @@
 use App\Http\Middleware\AdminMiddleware;
 use App\Http\Middleware\ClientMiddleware;
 use App\Http\Middleware\EnsureContributionsOpen;
+use App\Http\Middleware\EnsureUserRole;
 use App\Http\Middleware\EnsureViewerSubscription;
 use App\Http\Middleware\FamilyMemberMiddleware;
 use App\Http\Middleware\HandleAppearance;
@@ -49,12 +50,13 @@ return Application::configure(basePath: dirname(__DIR__))
             'family-member' => FamilyMemberMiddleware::class,
             'house-member' => HouseMemberMiddleware::class,
             'contributions.open' => EnsureContributionsOpen::class,
+            'role' => EnsureUserRole::class,
             'viewer' => EnsureViewerSubscription::class,
         ]);
 
         $middleware->redirectTo(
             guests: '/login',
-            users: fn (Request $request) => $request->user()->is_admin ? '/admin' : '/dashboard'
+            users: fn (Request $request) => $request->user()->homePath()
         );
     })
     ->withExceptions(function (Exceptions $exceptions): void {

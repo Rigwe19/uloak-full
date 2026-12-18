@@ -10,7 +10,7 @@ class TwoFactorLoginResponse implements TwoFactorLoginResponseContract
 {
     public function toResponse($request): Response
     {
-        $home = $request->user()->is_admin ? '/admin' : '/dashboard';
+        $home = $request->user()->homePath();
 
         if ($request->header('X-Inertia')) {
             return Inertia::render('auth/two-factor-challenge', [

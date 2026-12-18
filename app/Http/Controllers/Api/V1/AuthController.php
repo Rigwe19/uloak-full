@@ -109,9 +109,13 @@ class AuthController extends Controller
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', Password::defaults(), 'confirmed'],
             'device_name' => ['nullable', 'string', 'max:255'],
+            'account_type' => ['nullable', 'string', 'in:viewer,creator'],
         ]);
 
-        $user = app(CreateNewUser::class)->create($request->only('name', 'email', 'password', 'password_confirmation'));
+        $user = app(CreateNewUser::class)->create([
+            ...$request->only('name', 'email', 'password', 'password_confirmation'),
+            'role' => $request->input('account_type', 'creator'),
+        ]);
 
         $tokenName = $request->input('device_name', $request->header('User-Agent', 'mobile'));
         $token = $user->createToken($tokenName)->plainTextToken;

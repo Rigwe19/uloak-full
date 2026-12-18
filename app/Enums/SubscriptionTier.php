@@ -51,4 +51,17 @@ enum SubscriptionTier: string
             default => false,
         };
     }
+
+    /**
+     * Raw values of every viewer/pass tier.
+     *
+     * @return array<int, string>
+     */
+    public static function viewerValues(): array
+    {
+        return array_values(array_map(
+            fn (self $tier) => $tier->value,
+            array_filter(self::cases(), fn (self $tier) => $tier->isViewer()),
+        ));
+    }
 }

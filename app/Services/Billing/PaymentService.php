@@ -49,6 +49,24 @@ class PaymentService
     }
 
     /**
+     * Initialize a pending payment with its gateway and persist the
+     * provider reference. Returns the gateway result (authorization_url...).
+     *
+     * @return array<string, mixed>
+     */
+    public function initializePayment(Payment $payment): array
+    {
+        $gateway = $this->gatewayFor($payment->provider);
+        $result = $gateway->initialize($payment);
+
+        if (empty($payment->provider_reference)) {
+            $payment->update(['provider_reference' => $result['reference']]);
+        }
+
+        return $result;
+    }
+
+    /**
      * Create a pending payment record for checkout.
      * Amount and currency are resolved server-side; client values are ignored.
      *
@@ -58,7 +76,27 @@ class PaymentService
     {
         $region = $this->pricing->resolveRegion($input['region'] ?? null);
         $tierKey = $input['tier'];
-        $pricing = $this->pricing->checkoutPrice($region, $tierKey);
+
+        $creatorProfile = isset($input['creator_profile_id'])
+            ? CreatorProfile::find((int) $input['creator_profile_id'])
+            : null;
+
+        if (isset($input['creator_profile_id']) && $creatorProfile === null) {
+            throw new \InvalidArgumentException('Unknown creator.');
+        }
+
+        $tier = SubscriptionTier::tryFrom($tierKey);
+
+        if ($creatorProfile !== null && $tier === null) {
+            throw new \InvalidArgumentException('Creator subscriptions use viewer tiers.');
+        }
+
+        $pricing = $creatorProfile !== null
+            ? $this->pricing->creatorCheckoutPrice($creatorProfile, $region, $tier)
+            : $this->pricing->checkoutPrice($region, $tierKey);
+
+        // Scope of the resulting subscription. Attribution (below) is separate.
+        $creatorSubscriptionProfileId = $creatorProfile?->id;
 
         if ($pricing['amount'] === 0) {
             throw new \InvalidArgumentException('Selected tier does not require payment.');
@@ -84,7 +122,6 @@ class PaymentService
 
         $partner = null;
         $commissionAmount = null;
-        $creatorProfile = null;
         $refCode = $input['ref_code'] ?? null;
 
         if (is_string($refCode) && $refCode !== '') {
@@ -93,7 +130,9 @@ class PaymentService
                 $commissionAmount = $partner->calculateCommission($pricing['amount'], $pricing['currency']);
             }
 
-            $creatorProfile = CreatorProfile::where('ref_code', $refCode)->first();
+            if ($creatorProfile === null) {
+                $creatorProfile = CreatorProfile::where('ref_code', $refCode)->first();
+            }
         }
 
         return Payment::create([
@@ -108,6 +147,7 @@ class PaymentService
             'region' => $region,
             'partner_id' => $partner?->id,
             'creator_profile_id' => $creatorProfile?->id,
+            'creator_subscription_profile_id' => $creatorSubscriptionProfileId,
             'commission_amount' => $commissionAmount,
             'utm' => $input['utm'] ?? null,
         ]);
@@ -248,6 +288,7 @@ class PaymentService
         $periodEnd = $tier->interval() === 'year' ? $now->copy()->addYear() : $now->copy()->addMonth();
 
         $subscription = $payment->user->subscriptions()->create([
+            'creator_profile_id' => $payment->creator_subscription_profile_id,
             'referred_creator_profile_id' => $payment->creator_profile_id,
             'tier' => $tier,
             'status' => SubscriptionStatus::Active,

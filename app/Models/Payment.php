@@ -37,6 +37,7 @@ class Payment extends Model
         'region',
         'partner_id',
         'creator_profile_id',
+        'creator_subscription_profile_id',
         'subscription_id',
         'commission_amount',
         'utm',
